@@ -67,10 +67,40 @@
       </defs>
     </svg>
 
-    <!-- Milky glass, so the header reads on every tint and scene, even a dark storm. z-20 keeps its menus above the card. -->
-    <div class="relative z-20 border-b border-white/70 bg-white/75 backdrop-blur-md backdrop-saturate-150">
+    <!-- Today's new places left, along the top edge (Plan.quotaBar, from /api/capacity): a rainbow fixed to the full width, so it
+         shortens from the right and loses colour as places are used; amber under 10 %. app.js sets the fill and
+         filter, which point at the gradient and filter below. -->
+    <svg
+      id="quota-bar"
+      class="[&[hidden]]:hidden block h-[3px] w-full"
+      role="img"
+      aria-label="Today's new places"
+      hidden
+    >
+      <defs>
+        <linearGradient id="quota-rainbow" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100%" y2="0">
+          <stop offset="0" stop-color="#ef4444" />
+          <stop offset="0.17" stop-color="#f97316" />
+          <stop offset="0.33" stop-color="#eab308" />
+          <stop offset="0.5" stop-color="#22c55e" />
+          <stop offset="0.67" stop-color="#06b6d4" />
+          <stop offset="0.83" stop-color="#3b82f6" />
+          <stop offset="1" stop-color="#8b5cf6" />
+        </linearGradient>
+        <filter id="quota-fade">
+          <feColorMatrix id="quota-saturate" type="saturate" values="1" />
+        </filter>
+      </defs>
+      <rect width="100%" height="3" class="fill-gray-900/5" />
+      <rect id="quota-fill" width="100%" height="3" />
+    </svg>
+    <!-- No bar behind the header, so the weather scene runs to the top. Each control is its own island of frosted glass
+         instead, readable on any scene from a bright day to a dark storm. z-20 keeps its menus above the card. -->
+    <div class="relative z-20">
       <header class="relative mx-auto flex max-w-xl flex-wrap items-center justify-between gap-y-1 px-4 pb-3 pt-5">
-        <div class="flex items-center gap-2 text-base font-semibold">
+        <div
+          class="flex h-9 items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3.5 text-base font-semibold text-gray-900 bg-white/80 shadow-sm ring-1 ring-black/5 backdrop-blur-md backdrop-saturate-150"
+        >
           <svg viewBox="0 0 512 512" class="h-6 w-6" aria-hidden="true" focusable="false">
             <rect width="512" height="512" rx="112" fill="#111827" />
             <rect x="84" y="280" width="56" height="112" rx="14" fill="#BBF7D0" />
@@ -81,12 +111,12 @@
           </svg>
           <h1>besttimetorun<span class="font-medium text-gray-500">.com</span></h1>
         </div>
-        <nav class="-mr-1 ml-auto flex items-center gap-1 text-sm text-gray-600" aria-label="About the page">
+        <nav class="ml-auto flex items-center gap-1.5 text-sm text-gray-700" aria-label="About the page">
           <!-- On a phone Method, API and Privacy fold into "About", so the header stays on one line -->
           <button
             id="open-about"
             type="button"
-            class="flex items-center gap-1 rounded-lg px-2 py-1.5 hover:bg-white hover:text-gray-900 sm:hidden"
+            class="flex h-9 items-center gap-1 rounded-full px-3.5 bg-white/80 shadow-sm ring-1 ring-black/5 backdrop-blur-md backdrop-saturate-150 hover:bg-white hover:text-gray-900 sm:hidden"
             aria-expanded="false"
             aria-controls="about-menu"
           >
@@ -107,13 +137,13 @@
           </button>
           <div
             id="about-menu"
-            class="absolute right-14 top-full z-20 -mt-1 flex w-40 flex-col rounded-2xl bg-white p-1.5 text-gray-700 shadow-[0_12px_32px_rgba(17,24,39,0.18)] ring-1 ring-black/5 [&[hidden]]:hidden sm:static sm:mt-0 sm:w-auto sm:flex-row sm:items-center sm:gap-1 sm:bg-transparent sm:p-0 sm:text-gray-600 sm:shadow-none sm:ring-0 sm:[&[hidden]]:flex"
+            class="absolute right-14 top-full z-20 -mt-1 flex w-40 flex-col rounded-2xl bg-white p-1.5 text-gray-700 shadow-[0_12px_32px_rgba(17,24,39,0.18)] ring-1 ring-black/5 [&[hidden]]:hidden sm:static sm:mt-0 sm:h-9 sm:w-auto sm:flex-row sm:items-center sm:gap-0.5 sm:rounded-full sm:bg-white/80 sm:p-1 sm:text-gray-700 sm:shadow-sm sm:backdrop-blur-md sm:backdrop-saturate-150 sm:[&[hidden]]:flex"
             hidden
           >
             <button
               id="open-method"
               type="button"
-              class="w-full rounded-xl px-3 py-2 text-left hover:bg-gray-100 sm:w-auto sm:rounded-lg sm:py-1.5 sm:hover:bg-white sm:hover:text-gray-900"
+              class="w-full rounded-xl px-3 py-2 text-left hover:bg-gray-100 sm:w-auto sm:rounded-full sm:py-1 sm:hover:bg-white sm:hover:text-gray-900"
               aria-haspopup="dialog"
             >
               Method
@@ -121,7 +151,7 @@
             <button
               id="open-api"
               type="button"
-              class="w-full rounded-xl px-3 py-2 text-left hover:bg-gray-100 sm:w-auto sm:rounded-lg sm:py-1.5 sm:hover:bg-white sm:hover:text-gray-900"
+              class="w-full rounded-xl px-3 py-2 text-left hover:bg-gray-100 sm:w-auto sm:rounded-full sm:py-1 sm:hover:bg-white sm:hover:text-gray-900"
               aria-haspopup="dialog"
             >
               API
@@ -129,7 +159,7 @@
             <button
               id="open-privacy"
               type="button"
-              class="w-full rounded-xl px-3 py-2 text-left hover:bg-gray-100 sm:w-auto sm:rounded-lg sm:py-1.5 sm:hover:bg-white sm:hover:text-gray-900"
+              class="w-full rounded-xl px-3 py-2 text-left hover:bg-gray-100 sm:w-auto sm:rounded-full sm:py-1 sm:hover:bg-white sm:hover:text-gray-900"
               aria-haspopup="dialog"
             >
               Privacy
@@ -138,7 +168,7 @@
           <button
             id="open-network"
             type="button"
-            class="flex h-8 w-8 items-center justify-center rounded-full bg-white sm:ml-1 text-gray-700 ring-1 ring-black/10 hover:text-gray-900"
+            class="flex h-9 w-9 items-center justify-center rounded-full text-gray-700 bg-white/80 shadow-sm ring-1 ring-black/5 backdrop-blur-md backdrop-saturate-150 hover:bg-white hover:text-gray-900"
             aria-label="More by Xander"
             aria-expanded="false"
             aria-controls="network-menu"
@@ -239,33 +269,6 @@
         </div>
       </header>
     </div>
-    <!-- Today's new places left (Plan.quotaBar, from /api/capacity): a rainbow fixed to the full width, so it
-         shortens from the right and loses colour as places are used; amber under 10 %. app.js sets the fill and
-         filter, which point at the gradient and filter below. -->
-    <svg
-      id="quota-bar"
-      class="[&[hidden]]:hidden block h-[3px] w-full"
-      role="img"
-      aria-label="Today's new places"
-      hidden
-    >
-      <defs>
-        <linearGradient id="quota-rainbow" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100%" y2="0">
-          <stop offset="0" stop-color="#ef4444" />
-          <stop offset="0.17" stop-color="#f97316" />
-          <stop offset="0.33" stop-color="#eab308" />
-          <stop offset="0.5" stop-color="#22c55e" />
-          <stop offset="0.67" stop-color="#06b6d4" />
-          <stop offset="0.83" stop-color="#3b82f6" />
-          <stop offset="1" stop-color="#8b5cf6" />
-        </linearGradient>
-        <filter id="quota-fade">
-          <feColorMatrix id="quota-saturate" type="saturate" values="1" />
-        </filter>
-      </defs>
-      <rect width="100%" height="3" class="fill-gray-900/5" />
-      <rect id="quota-fill" width="100%" height="3" />
-    </svg>
 
     <main class="mx-auto max-w-xl px-3 pb-10 pt-3 sm:px-4 sm:pt-8">
       <section
