@@ -176,7 +176,7 @@ test approach. Read its `CLAUDE.md` first. Reuse rather than reinvent:
   (`bg-gray-900/[0.025]`), not an opaque grey, and the number block's lines are cell borders, so nothing inside a card
   hides the scene more than the card does. The header has no bar of its own (since 2026-12-03), so the scene
   runs to the top: the brand, the Method · API · Privacy group (or About ▾ on a phone) and the dot icon are separate
-  frosted-glass pills (`bg-white/80 backdrop-blur-md`, a hairline ring, `h-9`), readable from a bright day to a dark
+  frosted-glass tiles (`bg-white/80 backdrop-blur-md`, a hairline ring, `h-9`, `rounded-xl`: concentric with the logo, whose corners are the icon's 112/512; `rounded-lg` inside the group), readable from a bright day to a dark
   storm. Its wrapper is `relative z-20`, so its menus stay above the card.
 - Along the top edge, above the header, `#quota-bar` (an SVG; `Plan.quotaBar`) shows today's new places left from `/api/capacity`: a
   rainbow fixed to the full width, so it shortens from the right; paler (opacity and an SVG saturate filter) as it
