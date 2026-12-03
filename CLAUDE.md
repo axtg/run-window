@@ -174,9 +174,11 @@ test approach. Read its `CLAUDE.md` first. Reuse rather than reinvent:
   thunder, snow, sleet, hail, fog, wind, dawn, day, dusk, night, cloudy). The Method dialog credits the library. The
   cards are 95 % white (`bg-white/95`), a hint of the scene behind; the settings band is a 2.5 % grey tint over that
   (`bg-gray-900/[0.025]`), not an opaque grey, and the number block's lines are cell borders, so nothing inside a card
-  hides the scene more than the card does. The header sits on milky glass (`bg-white/75 backdrop-blur-md`, readable on a dark storm too, `z-20` so its menus stay above
-  the card).
-- Under the header, `#quota-bar` (an SVG; `Plan.quotaBar`) shows today's new places left from `/api/capacity`: a
+  hides the scene more than the card does. The header has no bar of its own (since 2026-12-03), so the scene
+  runs to the top: the brand, the Method · API · Privacy group (or About ▾ on a phone) and the dot icon are separate
+  frosted-glass tiles (`bg-white/80 backdrop-blur-md`, a hairline ring, `h-9`, `rounded-xl`: concentric with the logo, whose corners are the icon's 112/512; `rounded-lg` inside the group), readable from a bright day to a dark
+  storm. Its wrapper is `relative z-20`, so its menus stay above the card.
+- Along the top edge, above the header, `#quota-bar` (an SVG; `Plan.quotaBar`) shows today's new places left from `/api/capacity`: a
   rainbow fixed to the full width, so it shortens from the right; paler (opacity and an SVG saturate filter) as it
   shrinks, amber under 10 %, gone when full. Always shown; any failure leaves it out. app.js sets its `fill` and
   `filter`, as `tests/landing.test.js` allows no `url(` in index.html.
