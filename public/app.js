@@ -71,7 +71,7 @@
     'duration-down duration-value duration-up hours-rows add-hours dark-times dark-ok prefer-balanced ' +
     'prefer-wind prefer-rain prefer-temp prefer-hint prompt answer answer-label ' +
     'answer-time add-calendar calendar-menu calendar-google calendar-outlook key-numbers wind-line wind-compass ' +
-    'wind-arrow wind-text sun-line tomorrow-hint try-tomorrow tomorrow-text stale-note status ' +
+    'wind-arrow wind-text sun-line sun-glyph sun-text tomorrow-hint try-tomorrow tomorrow-text stale-note status ' +
     'result timeline chart-legend tap-line why-sentence copy-link open-method open-api open-privacy ' +
     'method-dialog api-dialog privacy-dialog close-method close-api close-privacy open-about about-menu ' +
     'open-network network-menu copy-label copy-icon copy-check copy-note quota-bar quota-fill quota-saturate ' +
@@ -772,6 +772,14 @@
     return tomorrow ? Plan.tomorrowHint(Plan.pickResult(tomorrow, minutes), { minutes, timeZone }) : null;
   }
 
+  // The sun icon's colour per WHO UV band, as on UV maps. Whole class strings, so Tailwind finds them here.
+  const SUN_COLOURS = {
+    moderate: 'fill-yellow-500 stroke-yellow-500',
+    high: 'fill-orange-500 stroke-orange-500',
+    'very-high': 'fill-red-600 stroke-red-600',
+    extreme: 'fill-violet-600 stroke-violet-600'
+  };
+
   function renderAnswer(day, timeZone, dayLabel) {
     const minutes = runMinutes();
     const result = Plan.pickResult(day, minutes);
@@ -798,7 +806,8 @@
     if (arrow !== null) el.windArrow.setAttribute('transform', `rotate(${arrow} 14 14)`);
     const sun = result.window ? Plan.sunLine(result.window) : null;
     el.sunLine.hidden = !sun;
-    el.sunLine.textContent = sun || '';
+    el.sunText.textContent = sun || '';
+    if (sun) el.sunGlyph.setAttribute('class', SUN_COLOURS[Plan.uvLevel(result.window.uvMax)]);
     const hint = none && state.dayIndex === 0 ? tomorrowHint(minutes, timeZone) : null;
     el.tomorrowHint.hidden = !hint;
     el.tomorrowText.textContent = hint || '';

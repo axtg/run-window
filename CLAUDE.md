@@ -141,9 +141,11 @@ test approach. Read its `CLAUDE.md` first. Reuse rather than reinvent:
     line says `Little wind: any direction will do`, without the compass (a missing line read as a bug, 2026-11-11);
     the calendar description has the same words.
   - Under it, `#sun-line` (`Plan.sunLine`) says `UV 5: put on sunscreen` when the window's `uvMax` reaches 3 (the
-    WHO's level for protecting skin), also in the calendar description and as `sunscreen` in the MCP. Windows carry
-    `uvMax` and slots `uv` from Open-Meteo's `uv_index`, in the same request, optional like `code` and `cloud`. UV
-    never scores a slot: the page shows it, the runner decides.
+    WHO's level for protecting skin), after a sun icon in a circle like the compass, so both lines' text aligns. The
+    sun takes the WHO band's colour (`Plan.uvLevel`, `SUN_COLOURS` in app.js): yellow for moderate (3–5), orange for
+    high (6–7), red for very high (8–10), violet for extreme. The line is also in the calendar description and as
+    `sunscreen` in the MCP. Windows carry `uvMax` and slots `uv` from Open-Meteo's `uv_index`, in the same request,
+    optional like `code` and `cloud`. UV never scores a slot: the page shows it, the runner decides.
   - The day switch is Today · Wed · Thu (`#day-today`, `#day-tomorrow`, `#day-after`; weekdays from the location's
     dates, `Plan.dayButton`). The API covers three days; further out a forecast shifts too much to plan an hour on.
     The page shows no note about that (removed 2026-11-11: obvious, and it made the days look different); the MCP's

@@ -78,6 +78,8 @@ const focusLog = [];
 const SVG_IDS = new Set([
   'wind-compass',
   'wind-arrow',
+  'sun-icon',
+  'sun-glyph',
   'copy-icon',
   'copy-check',
   'timeline',
@@ -758,7 +760,8 @@ describe('app.js privacy smoke test', () => {
     await answered(elements);
     expect(rejections).toEqual([]);
     expect(elements.get('sun-line').hidden).toBe(false);
-    expect(elements.get('sun-line').textContent).toBe('UV 4: put on sunscreen');
+    expect(elements.get('sun-text').textContent).toBe('UV 4: put on sunscreen');
+    expect(elements.get('sun-glyph').attributes.class).toBe('fill-yellow-500 stroke-yellow-500'); // moderate
 
     const low = loadPage({ navigator: { geolocation }, app: apiWith(() => ({ uv_index: 1 })) });
     low.elements.get('use-location').listeners.click();

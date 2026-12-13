@@ -635,7 +635,21 @@
                 </svg>
                 <span id="wind-text"></span>
               </p>
-              <p id="sun-line" class="[&[hidden]]:hidden mt-1 text-sm text-gray-700" hidden></p>
+              <p id="sun-line" class="[&[hidden]]:hidden mt-1 flex items-center gap-2 text-sm text-gray-700" hidden>
+                <svg id="sun-icon" viewBox="0 0 28 28" class="h-7 w-7 flex-none" aria-hidden="true" focusable="false">
+                  <circle cx="14" cy="14" r="13" class="fill-gray-50 stroke-gray-200" />
+                  <g id="sun-glyph" class="fill-yellow-500 stroke-yellow-500">
+                    <circle cx="14" cy="14" r="3.5" stroke="none" />
+                    <path
+                      d="M14 6.5v2.5M14 19v2.5M6.5 14h2.5M19 14h2.5M8.7 8.7l1.8 1.8M17.5 17.5l1.8 1.8M8.7 19.3l1.8-1.8M17.5 10.5l1.8-1.8"
+                      fill="none"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                    />
+                  </g>
+                </svg>
+                <span id="sun-text"></span>
+              </p>
             </div>
             <div
               id="tomorrow-hint"

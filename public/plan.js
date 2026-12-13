@@ -530,6 +530,15 @@
     return `UV ${window.uvMax}: put on sunscreen`;
   }
 
+  // The WHO's UV bands above low, for the sun icon's colour: moderate (3–5), high (6–7), very high (8–10), extreme.
+  function uvLevel(uv) {
+    if (!Number.isFinite(uv) || uv < SUNSCREEN_UV) return null;
+    if (uv <= 5) return 'moderate';
+    if (uv <= 7) return 'high';
+    if (uv <= 10) return 'very-high';
+    return 'extreme';
+  }
+
   function windLine(summary, window) {
     if (window.windAvg < LITTLE_WIND_KMH) return 'Little wind: any direction will do';
     const wind = CARDINAL_NAMES[window.windFromCardinal] || window.windFromCardinal;
@@ -598,6 +607,7 @@
     goLine,
     windLine,
     sunLine,
+    uvLevel,
     SUNSCREEN_UV,
     windArrowDeg,
     preferHint,

@@ -350,9 +350,9 @@ function createServerFactory(context) {
         description:
           'Find the best time to run today, tomorrow or the day after: the stretch of the given length with the ' +
           'best weather within the hours the user can run, never in the past. Returns its local start and end, the ' +
-          'conditions (rain, feels-like temperature, wind, the highest UV index and whether sunscreen is advised) and ' +
-          'which way to start. With darkOk, a best time in the ' +
-          'dark comes with the best daylight one (bestInDaylight, null when none fits). When nothing fits, says why.',
+          'conditions (rain, feels-like temperature, wind, the highest UV index and whether sunscreen is advised) ' +
+          'and which way to start. With darkOk, a best time in the dark comes with the best daylight one ' +
+          '(bestInDaylight, null when none fits). When nothing fits, says why.',
         inputSchema: bestTimeInput,
         annotations: { ...READ_ONLY, title: FIND_TITLE },
         // Hosts that show MCP Apps draw the answer and the day's timeline with it; both keys, as hosts read either.

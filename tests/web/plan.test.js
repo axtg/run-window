@@ -767,6 +767,21 @@ describe('sunLine', () => {
   });
 });
 
+test('uvLevel: the WHO bands from 3 up', () => {
+  const { uvLevel } = RunPlan;
+  expect([2, 3, 5, 6, 7, 8, 10, 11, null].map(uvLevel)).toEqual([
+    null,
+    'moderate',
+    'moderate',
+    'high',
+    'high',
+    'very-high',
+    'very-high',
+    'extreme',
+    null
+  ]);
+});
+
 describe('firstPrompt', () => {
   const { firstPrompt } = RunPlan;
   const base = { minutes: 45, hours: '10-16', prefer: 'balanced', allowDark: false };
