@@ -40,7 +40,6 @@ describe('constants', () => {
       durationMin: 60,
       allowDark: false,
       prefer: 'balanced',
-      rain: 40,
       hours: '10-16'
     });
   });
@@ -122,14 +121,13 @@ describe('loadSettings', () => {
       durationMin: 90,
       allowDark: true,
       prefer: 'wind',
-      rain: 10,
       hours: '05:30-21:00,22-23'
     };
     expect(loadSettings(fakeStorage(JSON.stringify(stored)))).toEqual(stored);
   });
 
   test('keeps the valid fields of a partly valid object', () => {
-    const stored = { paceSec: 'fast', durationMin: 90, allowDark: 'yes', prefer: 'cold', rain: 150, hours: 'nope' };
+    const stored = { paceSec: 'fast', durationMin: 90, allowDark: 'yes', prefer: 'cold', hours: 'nope' };
     expect(loadSettings(fakeStorage(JSON.stringify(stored)))).toEqual({
       ...DEFAULTS,
       durationMin: 90
@@ -149,10 +147,6 @@ describe('loadSettings', () => {
     ['prefer', 'Wind'],
     ['prefer', true],
     ['prefer', null],
-    ['rain', -1],
-    ['rain', 101],
-    ['rain', 40.5],
-    ['rain', null],
     ['hours', '6-22'],
     ['hours', 42]
   ])('falls back to the default for invalid %s = %p', (field, value) => {
@@ -161,21 +155,20 @@ describe('loadSettings', () => {
   });
 
   test('accepts the range edges', () => {
-    const stored = { paceSec: 180, durationMin: 300, allowDark: false, prefer: 'balanced', rain: 0, hours: '00-23' };
+    const stored = { paceSec: 180, durationMin: 300, allowDark: false, prefer: 'balanced', hours: '00-23' };
     expect(loadSettings(fakeStorage(JSON.stringify(stored)))).toEqual(stored);
     const upper = {
       paceSec: 900,
       durationMin: 15,
       allowDark: true,
       prefer: 'wind',
-      rain: 100,
       hours: '06:00-22:00'
     };
     expect(loadSettings(fakeStorage(JSON.stringify(upper)))).toEqual(upper);
   });
 
   test('ignores keys it does not know', () => {
-    const stored = { ...DEFAULTS, route: 'secret.gpx', lat: 52.37 };
+    const stored = { ...DEFAULTS, route: 'secret.gpx', lat: 52.37, rain: 10 }; // rain: the removed slider's setting
     const loaded = loadSettings(fakeStorage(JSON.stringify(stored)));
     expect(loaded).toEqual(DEFAULTS);
   });
@@ -196,11 +189,11 @@ describe('saveSettings', () => {
     expect(storage.setItem).toHaveBeenCalledWith(STORAGE_KEY, expect.any(String));
   });
 
-  test('writes exactly the six settings keys and nothing else', () => {
+  test('writes exactly the five settings keys and nothing else', () => {
     const storage = fakeStorage();
     saveSettings(storage, { ...DEFAULTS, route: 'secret.gpx', lat: 52.37, lon: 4.89 });
     const saved = JSON.parse(storage.data.get(STORAGE_KEY));
-    expect(Object.keys(saved).sort()).toEqual(['allowDark', 'durationMin', 'hours', 'paceSec', 'prefer', 'rain']);
+    expect(Object.keys(saved).sort()).toEqual(['allowDark', 'durationMin', 'hours', 'paceSec', 'prefer']);
     expect(saved).toEqual(DEFAULTS);
   });
 
@@ -211,7 +204,6 @@ describe('saveSettings', () => {
       durationMin: 45,
       allowDark: true,
       prefer: 'wind',
-      rain: 20,
       hours: '07-09,18-21'
     };
     expect(saveSettings(storage, settings)).toBe(true);
@@ -344,12 +336,19 @@ describe('the recheck link', () => {
   const { linkQuery, fromLink, DEFAULTS } = require('../../public/settings');
 
   test('carries the settings and the date, and reads back the same', () => {
-    const settings = { ...DEFAULTS, paceSec: 385, hours: '07-09,17:30-21', allowDark: true, prefer: 'temp', rain: 25 };
+    const settings = { ...DEFAULTS, paceSec: 385, hours: '07-09,17:30-21', allowDark: true, prefer: 'temp' };
     const query = linkQuery(settings, { minutes: 66, date: '2026-11-12' });
-    expect(query).toBe('run=66&pace=6%3A25&hours=07-09%2C17%3A30-21&dark=ok&prefer=temp&rain=25&date=2026-11-12');
+    expect(query).toBe('run=66&pace=6%3A25&hours=07-09%2C17%3A30-21&dark=ok&prefer=temp&date=2026-11-12');
     expect(fromLink(`?${query}`)).toEqual({
-      settings: { durationMin: 66, paceSec: 385, hours: '07-09,17:30-21', allowDark: true, prefer: 'temp', rain: 25 },
+      settings: { durationMin: 66, paceSec: 385, hours: '07-09,17:30-21', allowDark: true, prefer: 'temp' },
       date: '2026-11-12'
+    });
+  });
+
+  test('ignores the rain of a link made before the rain slider went', () => {
+    expect(fromLink('?run=45&prefer=wind&rain=25&date=2026-11-12').settings).toEqual({
+      durationMin: 45,
+      prefer: 'wind'
     });
   });
 

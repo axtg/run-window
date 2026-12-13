@@ -311,11 +311,11 @@ describe('routeLine', () => {
 
 describe('apiUrl', () => {
   const origin = 'https://besttimetorun.com';
-  const params = { lat: 52.3731, lon: 4.8922, hours: '06-22', allowDark: false, prefer: 'balanced', rain: 40 };
+  const params = { lat: 52.3731, lon: 4.8922, hours: '06-22', allowDark: false, prefer: 'balanced' };
 
   test('builds the query with two decimals', () => {
     expect(apiUrl(origin, params)).toBe(
-      'https://besttimetorun.com/api/window?lat=52.37&lon=4.89&avail=06-22&dark=avoid&rain=40&prefer=balanced'
+      'https://besttimetorun.com/api/window?lat=52.37&lon=4.89&avail=06-22&dark=avoid&prefer=balanced'
     );
   });
 
@@ -328,7 +328,7 @@ describe('apiUrl', () => {
   });
 
   test('adds slots=1 on request', () => {
-    expect(apiUrl(origin, params, { slots: true })).toMatch(/&rain=40&prefer=balanced&slots=1$/);
+    expect(apiUrl(origin, params, { slots: true })).toMatch(/&dark=avoid&prefer=balanced&slots=1$/);
   });
 });
 
@@ -633,6 +633,13 @@ describe('add to calendar', () => {
     expect(calendarEvent(early, null, { minutes: 60, timeZone: AMS }).title).toBe('Monday morning 60 min run');
   });
 
+  test('adds the sunscreen line from UV 3 up', () => {
+    const sunny = { ...result, window: { ...sunday, uvMax: 4 } };
+    expect(calendarEvent(sunny, null, { minutes: 60, timeZone: AMS }).description).toContain(
+      'start south, into it\nUV 4: put on sunscreen\n'
+    );
+  });
+
   test('with a route: its distance, never its name', () => {
     const event = calendarEvent(result, loop, { minutes: 62, timeZone: AMS });
     expect(event.title).toBe('Sunday afternoon 10.4 km run');
@@ -746,9 +753,38 @@ describe('quotaBar', () => {
   });
 });
 
+describe('sunLine', () => {
+  const { sunLine } = RunPlan;
+  test('reminds of sunscreen from UV 3 up', () => {
+    expect(sunLine({ uvMax: 3 })).toBe('UV 3: put on sunscreen');
+    expect(sunLine({ uvMax: 7 })).toBe('UV 7: put on sunscreen');
+  });
+  test('says nothing below UV 3 or without a UV forecast', () => {
+    expect(sunLine({ uvMax: 2 })).toBeNull();
+    expect(sunLine({ uvMax: null })).toBeNull();
+    expect(sunLine({})).toBeNull();
+    expect(sunLine(null)).toBeNull();
+  });
+});
+
+test('uvLevel: the WHO bands from 3 up', () => {
+  const { uvLevel } = RunPlan;
+  expect([2, 3, 5, 6, 7, 8, 10, 11, null].map(uvLevel)).toEqual([
+    null,
+    'moderate',
+    'moderate',
+    'high',
+    'high',
+    'very-high',
+    'very-high',
+    'extreme',
+    null
+  ]);
+});
+
 describe('firstPrompt', () => {
   const { firstPrompt } = RunPlan;
-  const base = { minutes: 45, hours: '10-16', prefer: 'balanced', allowDark: false, rain: 40 };
+  const base = { minutes: 45, hours: '10-16', prefer: 'balanced', allowDark: false };
 
   it('asks for the run with a town placeholder, never a location', () => {
     expect(firstPrompt(base)).toBe(
@@ -757,10 +793,9 @@ describe('firstPrompt', () => {
   });
 
   it('adds only the settings that differ from the defaults', () => {
-    expect(firstPrompt({ ...base, hours: '07-09,17:30-21', prefer: 'wind', allowDark: true, rain: 20 })).toBe(
+    expect(firstPrompt({ ...base, hours: '07-09,17:30-21', prefer: 'wind', allowDark: true })).toBe(
       'Using Best time to run, when is the best time today for a 45-minute run near [your town]? ' +
-        'I can run 07–09 or 17:30–21. I mind the wind most. Running in the dark is fine. ' +
-        'Keep the chance of rain at or under 20 %.'
+        'I can run 07–09 or 17:30–21. I mind the wind most. Running in the dark is fine.'
     );
     expect(firstPrompt({ ...base, prefer: 'temp' })).toContain('I mind the temperature most.');
   });

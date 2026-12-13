@@ -141,6 +141,8 @@ function describeWindow(window, timezone) {
     windFrom: CARDINAL_NAMES[window.windFromCardinal],
     startDirection: startAdvice(window),
     inDaylight: window.inDaylight,
+    uvIndexMax: window.uvMax,
+    sunscreen: Plan.sunLine(window) !== null,
     summary: window.label
   };
 }
@@ -307,7 +309,8 @@ async function getRunConditions(input, { weather, places, now }) {
       gustKmh: slot.gust,
       windFrom: slot.windFrom === null ? null : CARDINAL_NAMES[cardinal(slot.windFrom)],
       rainChance: slot.precipProb,
-      rainMm: slot.precip
+      rainMm: slot.precip,
+      uvIndex: slot.uv
     }))
   };
 }
@@ -347,8 +350,9 @@ function createServerFactory(context) {
         description:
           'Find the best time to run today, tomorrow or the day after: the stretch of the given length with the ' +
           'best weather within the hours the user can run, never in the past. Returns its local start and end, the ' +
-          'conditions (rain, feels-like temperature, wind) and which way to start. With darkOk, a best time in the ' +
-          'dark comes with the best daylight one (bestInDaylight, null when none fits). When nothing fits, says why.',
+          'conditions (rain, feels-like temperature, wind, the highest UV index and whether sunscreen is advised) ' +
+          'and which way to start. With darkOk, a best time in the dark comes with the best daylight one ' +
+          '(bestInDaylight, null when none fits). When nothing fits, says why.',
         inputSchema: bestTimeInput,
         annotations: { ...READ_ONLY, title: FIND_TITLE },
         // Hosts that show MCP Apps draw the answer and the day's timeline with it; both keys, as hosts read either.

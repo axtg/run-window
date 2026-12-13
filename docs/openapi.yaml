@@ -516,6 +516,7 @@ components:
         - precip
         - code
         - cloud
+        - uv
         - inDaylight
       properties:
         start:
@@ -570,6 +571,10 @@ components:
           type: number
           nullable: true
           description: Cloud cover, %.
+        uv:
+          type: number
+          nullable: true
+          description: UV index for the hour (clear-sky effects included).
         inDaylight:
           type: boolean
     Window:
@@ -586,6 +591,7 @@ components:
         - windFrom
         - windFromCardinal
         - apparentTempAvg
+        - uvMax
         - inDaylight
         - label
       properties:
@@ -625,6 +631,10 @@ components:
         apparentTempAvg:
           type: number
           description: Average apparent temperature, degrees Celsius.
+        uvMax:
+          type: integer
+          nullable: true
+          description: Highest UV index in the window, rounded. Null when the forecast has none.
         inDaylight:
           type: boolean
         label:

@@ -94,7 +94,7 @@ test approach. Read its `CLAUDE.md` first. Reuse rather than reinvent:
   Blocked Plausible changes nothing. Each event needs a goal in the Plausible dashboard to show up there.
 - Tailwind scans only `index.html`, `app.js` and `strip.js`: run `npm run build:css` after editing them, comments too.
 - The route file never leaves the browser. The page makes requests to its own server only: `/api/window` with `lat`
-  and `lon` at 2 decimals plus `avail`, `dark`, `rain`, `prefer` and `slots=1`, `/api/capacity` with nothing (on
+  and `lon` at 2 decimals plus `avail`, `dark`, `prefer` and `slots=1`, `/api/capacity` with nothing (on
   load, and again after a 503), and `/api/places?q=` with a town someone searched for; the only other is Plausible's. Nothing
   from the file goes into storage, the URL or analytics.
 - The page is one card with slim settings rows:
@@ -125,7 +125,10 @@ test approach. Read its `CLAUDE.md` first. Reuse rather than reinvent:
     8 km/h instead of 12 (`SCORING.wind.preferComfortableSpeed`); on a tie the lower measure, then
     the earliest. Balanced keeps the earliest. On a phone the
     four options wrap under the label below about 360 px.
-  - Rain: a slider.
+  - No rain limit (a Rain ≤ slider was removed on 2026-12-13): one limit asks for another (max wind, …), while the
+    page's idea is to show the trade-off and let the runner decide. The page sends no `rain`, so the API's default
+    of 40 % holds; Mind most: Rain is how to ask for drier times. The API, MCP (`maxRainChance`) and TRMNL plugin keep
+    the parameter. Old stored settings and recheck links with `rain` are ignored.
 - Under the settings is a big answer with key numbers: Sky, Feels and Wind (Feels and Wind with a context word such as
   `ideal` or `light`, in a light pill next to the label, so the numbers take one line), then Climb (with a route) or
   Plan (the distance at the pace; the minutes are already in "Best time · 45 min").
@@ -137,6 +140,12 @@ test approach. Read its `CLAUDE.md` first. Reuse rather than reinvent:
     wind blows to, as on a weather map, so you start running against the arrow. In little wind (under 10 km/h) the
     line says `Little wind: any direction will do`, without the compass (a missing line read as a bug, 2026-11-11);
     the calendar description has the same words.
+  - Under it, `#sun-line` (`Plan.sunLine`) says `UV 5: put on sunscreen` when the window's `uvMax` reaches 3 (the
+    WHO's level for protecting skin), after a sun icon in a circle like the compass, so both lines' text aligns. The
+    sun takes the WHO band's colour (`Plan.uvLevel`, `SUN_COLOURS` in app.js): yellow for moderate (3–5), orange for
+    high (6–7), red for very high (8–10), violet for extreme. The line is also in the calendar description and as
+    `sunscreen` in the MCP. Windows carry `uvMax` and slots `uv` from Open-Meteo's `uv_index`, in the same request,
+    optional like `code` and `cloud`. UV never scores a slot: the page shows it, the runner decides.
   - The day switch is Today · Wed · Thu (`#day-today`, `#day-tomorrow`, `#day-after`; weekdays from the location's
     dates, `Plan.dayButton`). The API covers three days; further out a forecast shifts too much to plan an hour on.
     The page shows no note about that (removed 2026-11-11: obvious, and it made the days look different); the MCP's
@@ -151,7 +160,7 @@ test approach. Read its `CLAUDE.md` first. Reuse rather than reinvent:
     (`Plan.googleCalendarUrl`, `Plan.outlookCalendarUrl`, new tab, `noopener noreferrer`, refreshed on each render)
     and Calendar file (.ics), which downloads `run.ics` built in the page (`Plan.icsText`, folded at 75 octets).
     The description ends with a recheck link (`Check again on the day: https://besttimetorun.com/?run=…`,
-    `Settings.linkQuery`): run minutes, pace, hours, dark, prefer, rain and the run's date, never the location or the
+    `Settings.linkQuery`): run minutes, pace, hours, dark, prefer and the run's date, never the location or the
     route. Opened, `receiveLink` saves those settings, clears the address bar, picks that date's day once the answer
     is in, and uses the location at once only when the browser already allows it; otherwise it says the run is set.
     An Android `intent:` URL was tried first (2026-11-07) and doesn't work: Chrome marks web intents browsable and
@@ -206,10 +215,10 @@ test approach. Read its `CLAUDE.md` first. Reuse rather than reinvent:
   `Couldn't copy` for 2 s, announced by a hidden polite note), not in `#status`.
 - Default hours are `10-16`; there is no one-off duration.
 - Changing pace or duration re-renders from the data already fetched, without a new request; hours, Dark OK, Mind
-  most and rain change the request.
+  most change the request.
 - SVG elements have no `hidden` property: show or hide them with `toggleAttribute('hidden', …)`. The smoke test's fake
   DOM follows the browser here.
-- Settings (pace, duration, Allow dark, Mind most, Rain %, Hours) live in `localStorage` only, always in try/catch; the
+- Settings (pace, duration, Allow dark, Mind most, Hours) live in `localStorage` only, always in try/catch; the
   page works without it. A stored `windMatters: true` (the first, one-day version) loads as `prefer: 'wind'`.
 - The service worker has one job: catch `POST /share-target` (a route shared from Android's share sheet), put the file
   in the Cache API for the page to read once, and redirect to `/` without a network request. It never calls `fetch`

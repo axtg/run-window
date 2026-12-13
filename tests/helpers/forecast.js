@@ -13,13 +13,11 @@ const DEFAULT_ROW = {
 // Builds Open-Meteo JSON in the timeformat=unixtime shape. `sun` is [{ sunriseMs, sunsetMs }].
 // `values(i)` returns a partial row (Open-Meteo variable names) that overrides the dry, calm, 10 degree defaults.
 function makeForecastJson({ startMs, hours = 24, timezone = 'Europe/Amsterdam', sun = [], values = () => ({}) }) {
-  const hourly = { time: [] };
-  for (const key of Object.keys(DEFAULT_ROW)) hourly[key] = [];
-  for (let i = 0; i < hours; i++) {
-    const row = { ...DEFAULT_ROW, ...values(i) };
-    hourly.time.push((startMs + i * HOUR) / 1000);
-    for (const key of Object.keys(DEFAULT_ROW)) hourly[key].push(row[key]);
-  }
+  // Optional variables (uv_index, weather_code, …) get a column when any row names them; other rows hold null there.
+  const rows = Array.from({ length: hours }, (_, i) => ({ ...DEFAULT_ROW, ...values(i) }));
+  const keys = [...new Set(rows.flatMap(Object.keys))];
+  const hourly = { time: rows.map((_, i) => (startMs + i * HOUR) / 1000) };
+  for (const key of keys) hourly[key] = rows.map(row => (key in row ? row[key] : null));
   return {
     timezone,
     hourly,

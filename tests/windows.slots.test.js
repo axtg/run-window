@@ -101,6 +101,7 @@ test('missing slots have null values and score', () => {
     precip: null,
     code: null,
     cloud: null,
+    uv: null,
     inDaylight: true
   });
 });
@@ -132,6 +133,7 @@ test('serializeSlot rounds the weather fields', () => {
     'precip',
     'code',
     'cloud',
+    'uv',
     'inDaylight'
   ]);
   expect(serialized).toMatchObject({
