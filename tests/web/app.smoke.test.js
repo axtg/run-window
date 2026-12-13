@@ -20,7 +20,7 @@ const GPX = fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'routes', FIL
 const ROUTE_NAME = 'Hill test loop';
 const ORIGIN = 'https://besttimetorun.com';
 const NOW = Date.UTC(2026, 10, 2, 9, 0, 0);
-const QUERY_KEYS = ['avail', 'dark', 'lat', 'lon', 'prefer', 'rain', 'slots'];
+const QUERY_KEYS = ['avail', 'dark', 'lat', 'lon', 'prefer', 'slots'];
 
 // Every coordinate in the fixture written with more than 2 decimals: none of them may leave memory.
 const PRECISE_COORDS = [...GPX.matchAll(/(?:lat|lon)="(-?\d+\.\d{3,})"/g)].map(match => match[1]);
@@ -81,7 +81,6 @@ const SVG_IDS = new Set([
   'copy-icon',
   'copy-check',
   'timeline',
-  'rain-fill',
   'quota-bar',
   'quota-fill',
   'quota-saturate'
@@ -294,7 +293,7 @@ describe('app.js privacy smoke test', () => {
     for (const historyUrl of record.history) expect(leaks(historyUrl)).toEqual([]);
     for (const fetched of record.fetches) expect(leaks(fetched)).toEqual([]);
   });
-  it('saves only the six settings and asks once per settled change that alters the request', async () => {
+  it('saves only the five settings and asks once per settled change that alters the request', async () => {
     const { sandbox, elements, record, store } = loadPage();
     await sandbox.RunApp.openRouteText(GPX, FILE_NAME);
     await flush();
@@ -312,20 +311,15 @@ describe('app.js privacy smoke test', () => {
     await flush();
     expect(record.fetches).toHaveLength(2);
 
-    const rain = elements.get('rain-input');
-    rain.value = '55';
-    rain.listeners.input(); // dragging: the value text only
-    await flush();
-    expect(record.fetches).toHaveLength(2);
-    rain.listeners.change(); // released: one request
+    elements.get('prefer-rain').listeners.click();
     await flush();
     expect(record.fetches).toHaveLength(3);
 
     expect(rejections).toEqual([]);
     expect([...store.keys()]).toEqual([sandbox.RunSettings.STORAGE_KEY]);
     const saved = JSON.parse(store.get(sandbox.RunSettings.STORAGE_KEY));
-    expect(Object.keys(saved).sort()).toEqual(['allowDark', 'durationMin', 'hours', 'paceSec', 'prefer', 'rain']);
-    expect(saved).toMatchObject({ paceSec: 365, hours: '10-16,16-17', rain: 55, prefer: 'balanced' });
+    expect(Object.keys(saved).sort()).toEqual(['allowDark', 'durationMin', 'hours', 'paceSec', 'prefer']);
+    expect(saved).toMatchObject({ paceSec: 365, hours: '10-16,16-17', prefer: 'rain' });
 
     for (const fetched of record.fetches) {
       const url = new URL(fetched);
@@ -336,7 +330,7 @@ describe('app.js privacy smoke test', () => {
       expect(leaks(fetched)).toEqual([]);
     }
     expect(new URL(record.fetches[2]).searchParams.get('avail')).toBe('10-16,16-17');
-    expect(new URL(record.fetches[2]).searchParams.get('rain')).toBe('55');
+    expect(new URL(record.fetches[2]).searchParams.get('prefer')).toBe('rain');
     for (const historyUrl of record.history) expect(leaks(historyUrl)).toEqual([]);
   });
 
@@ -487,14 +481,10 @@ describe('app.js privacy smoke test', () => {
       expect(rejections).toEqual([]);
       expect(record.history).toEqual(['/']);
       const sent = new URL(record.fetches[0]).searchParams;
-      expect(['avail', 'dark', 'prefer', 'rain'].map(key => sent.get(key))).toEqual([
-        '07-09,17-21',
-        'ok',
-        'wind',
-        '30'
-      ]);
+      expect(['avail', 'dark', 'prefer'].map(key => sent.get(key))).toEqual(['07-09,17-21', 'ok', 'wind']);
+      expect(sent.has('rain')).toBe(false); // an older link's rain is ignored: the page no longer sets one
       const saved = JSON.parse(store.get(sandbox.RunSettings.STORAGE_KEY));
-      expect(saved).toMatchObject({ durationMin: 45, paceSec: 330, allowDark: true, prefer: 'wind', rain: 30 });
+      expect(saved).toMatchObject({ durationMin: 45, paceSec: 330, allowDark: true, prefer: 'wind' });
       expect(elements.get('day-tomorrow').attributes['aria-pressed']).toBe('true');
 
       // The calendar event links back the same way, and never with the location
@@ -507,7 +497,6 @@ describe('app.js privacy smoke test', () => {
         hours: '07-09,17-21',
         dark: 'ok',
         prefer: 'wind',
-        rain: '30',
         date: '2026-11-03'
       });
       expect(details).not.toMatch(/52\.3|4\.8|4\.9/);
@@ -762,6 +751,21 @@ describe('app.js privacy smoke test', () => {
     expect('data-shown' in elements.get('sky-a').attributes).toBe(false);
   });
 
+  it('reminds of sunscreen when the UV index reaches 3, and says nothing below', async () => {
+    const app = apiWith(() => ({ uv_index: 4.2 }));
+    const { elements } = loadPage({ navigator: { geolocation }, app });
+    elements.get('use-location').listeners.click();
+    await answered(elements);
+    expect(rejections).toEqual([]);
+    expect(elements.get('sun-line').hidden).toBe(false);
+    expect(elements.get('sun-line').textContent).toBe('UV 4: put on sunscreen');
+
+    const low = loadPage({ navigator: { geolocation }, app: apiWith(() => ({ uv_index: 1 })) });
+    low.elements.get('use-location').listeners.click();
+    await answered(low.elements);
+    expect(low.elements.get('sun-line').hidden).toBe(true);
+  });
+
   it('says so in little wind, without a compass', async () => {
     const { elements } = loadPage({ navigator: { geolocation } });
     elements.get('use-location').listeners.click();
@@ -926,8 +930,6 @@ describe('app.js privacy smoke test', () => {
     pace.listeners.change();
     elements.get('dark-ok').listeners.click();
     elements.get('prefer-wind').listeners.click();
-    elements.get('rain-input').value = '55';
-    elements.get('rain-input').listeners.change();
     elements.get('day-tomorrow').listeners.click();
     elements.get('open-privacy').listeners.click();
     await flush();
@@ -938,7 +940,6 @@ describe('app.js privacy smoke test', () => {
       ['Setting', { setting: 'pace' }],
       ['Setting', { setting: 'dark' }],
       ['Setting', { setting: 'prefer' }],
-      ['Setting', { setting: 'rain' }],
       ['Setting', { setting: 'day' }],
       ['Dialog', { dialog: 'privacy' }]
     ]);
@@ -1039,14 +1040,5 @@ describe('app.js privacy smoke test', () => {
     button.listeners.click();
     expect(menu.hidden).toBe(true);
     expect(events(sandbox)).toEqual([]);
-  });
-
-  it('reads the rain slider out as a percentage, while dragging too', () => {
-    const { elements } = loadPage();
-    const rain = elements.get('rain-input');
-    expect(rain.attributes['aria-valuetext']).toBe('40 %');
-    rain.value = '65';
-    rain.listeners.input();
-    expect(rain.attributes['aria-valuetext']).toBe('65 %');
   });
 });

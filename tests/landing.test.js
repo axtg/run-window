@@ -213,10 +213,7 @@ test('the settings are in place, each control labelled', () => {
   expect(dark).not.toBeNull();
   expect(dark[0]).toMatch(/role="switch"/);
   expect(dark[0]).toMatch(/aria-checked="false"/);
-  const rain = html.match(/<input\b[^>]*id="rain-input"[^>]*>/);
-  expect(rain).not.toBeNull();
-  expect(rain[0]).toMatch(/type="range"/);
-  expect(html).toMatch(/<label\b[^>]*for="rain-input"/);
+  expect(html).not.toContain('id="rain-input"'); // removed 2026-12-13: the page shows the trade-off instead
   expect(html).toMatch(/<label\b[^>]*for="pace-input"/);
   expect(html).toMatch(/<svg\b[^>]*id="timeline"[^>]*>/);
 });

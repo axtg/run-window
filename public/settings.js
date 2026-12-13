@@ -1,4 +1,4 @@
-// Remembers the page's settings (pace, run length, hours, dark, mind most, rain) on this device only. Runs in the
+// Remembers the page's settings (pace, run length, hours, dark, mind most) on this device only. Runs in the
 // browser and in the Jest tests.
 (function () {
   const STORAGE_KEY = 'run-window-settings';
@@ -7,7 +7,6 @@
     durationMin: 60,
     allowDark: false,
     prefer: 'balanced',
-    rain: 40,
     hours: '10-16'
   });
   const CLOCK = /^(\d{2})(?::(\d{2}))?$/;
@@ -120,7 +119,6 @@
     durationMin: value => isInteger(value, 15, 300),
     allowDark: value => typeof value === 'boolean',
     prefer: value => PREFERENCES.includes(value),
-    rain: value => isInteger(value, 0, 100),
     hours: validHours
   };
 
@@ -172,7 +170,6 @@
       hours: settings.hours,
       dark: settings.allowDark ? 'ok' : 'avoid',
       prefer: settings.prefer,
-      rain: String(settings.rain),
       date
     }).toString();
   }
@@ -188,8 +185,7 @@
       paceSec: pace ? Number(pace[1]) * 60 + Number(pace[2]) : null,
       hours: params.get('hours'),
       allowDark: dark === 'ok' ? true : dark === 'avoid' ? false : null,
-      prefer: params.get('prefer'),
-      rain: params.get('rain') === null ? null : Number(params.get('rain'))
+      prefer: params.get('prefer')
     };
     const settings = {};
     for (const key of Object.keys(raw)) if (VALIDATORS[key](raw[key])) settings[key] = raw[key];

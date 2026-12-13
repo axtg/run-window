@@ -42,7 +42,8 @@ describe('valuesForSlot', () => {
       precipProb: 80,
       precip: 1,
       code: null, // not in this forecast: optional
-      cloud: null
+      cloud: null,
+      uv: null
     });
   });
 
@@ -148,6 +149,13 @@ describe('the optional backdrop fields', () => {
     json.hourly.cloud_cover = json.hourly.time.map(() => 88);
     const values = valuesForSlot(parseForecast(json), at('12:15'));
     expect(values).toMatchObject({ code: 61, cloud: 88 });
+  });
+
+  test('uv_index comes from the current row when the forecast has it', () => {
+    const json = rainJson();
+    json.hourly.uv_index = json.hourly.time.map(t => (t * 1000 === at('12:00') ? 4.35 : 1));
+    expect(valuesForSlot(parseForecast(json), at('12:15')).uv).toBe(4.35);
+    expect(valuesForSlot(parseForecast(json), at('13:15')).uv).toBe(1);
   });
 
   test('a mismatched optional array is left out, never failing the forecast', () => {

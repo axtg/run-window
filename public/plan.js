@@ -136,8 +136,7 @@
   // A first prompt for an AI assistant with the MCP connector, from the page's settings. The place stays a placeholder:
   // the page never puts the location anywhere but its own request.
   const PROMPT_MIND = { wind: 'the wind', rain: 'rain', temp: 'the temperature' };
-  const DEFAULT_RAIN_LIMIT = 40;
-  function firstPrompt({ minutes, hours, prefer, allowDark, rain, day = 'today' }) {
+  function firstPrompt({ minutes, hours, prefer, allowDark, day = 'today' }) {
     const when = String(hours)
       .split(',')
       .map(range => range.replace('-', '–'))
@@ -148,7 +147,6 @@
     ];
     if (PROMPT_MIND[prefer]) parts.push(`I mind ${PROMPT_MIND[prefer]} most.`);
     if (allowDark) parts.push('Running in the dark is fine.');
-    if (rain !== DEFAULT_RAIN_LIMIT) parts.push(`Keep the chance of rain at or under ${rain} %.`);
     return parts.join(' ');
   }
 
@@ -360,6 +358,7 @@
         plan ? `Plan ${plan}` : null,
         conditions,
         windLine(summary, w),
+        sunLine(w),
         checkUrl ? `Check again on the day: ${checkUrl}` : 'Forecast from besttimetorun.com'
       ]
         .filter(Boolean)
@@ -524,6 +523,13 @@
     return diff > 180 ? 360 - diff : diff;
   }
 
+  // WHO: from UV index 3 up, skin needs protecting. Below that, or without a UV forecast, no line.
+  const SUNSCREEN_UV = 3;
+  function sunLine(window) {
+    if (!window || !Number.isFinite(window.uvMax) || window.uvMax < SUNSCREEN_UV) return null;
+    return `UV ${window.uvMax}: put on sunscreen`;
+  }
+
   function windLine(summary, window) {
     if (window.windAvg < LITTLE_WIND_KMH) return 'Little wind: any direction will do';
     const wind = CARDINAL_NAMES[window.windFromCardinal] || window.windFromCardinal;
@@ -549,10 +555,11 @@
     return summary.climbM === null ? distance : `${distance} · +${summary.climbM} m`;
   }
 
-  function apiUrl(origin, { lat, lon, hours, allowDark, prefer, rain }, { slots = false } = {}) {
+  // No `rain`: the page leaves the rain limit at the API's default and lets Mind most and the numbers show the trade.
+  function apiUrl(origin, { lat, lon, hours, allowDark, prefer }, { slots = false } = {}) {
     const dark = allowDark ? 'ok' : 'avoid';
     const where = `lat=${lat.toFixed(2)}&lon=${lon.toFixed(2)}`;
-    const query = `${where}&avail=${hours}&dark=${dark}&rain=${rain}&prefer=${prefer}`;
+    const query = `${where}&avail=${hours}&dark=${dark}&prefer=${prefer}`;
     return `${origin}/api/window?${query}${slots ? '&slots=1' : ''}`;
   }
 
@@ -590,6 +597,8 @@
     formatClock,
     goLine,
     windLine,
+    sunLine,
+    SUNSCREEN_UV,
     windArrowDeg,
     preferHint,
     windWord,

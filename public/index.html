@@ -513,30 +513,6 @@
               Wind, rain and temperature count the same.
             </p>
           </div>
-
-          <div class="flex items-center gap-3 border-t border-gray-200 pt-2">
-            <label
-              for="rain-input"
-              class="w-14 flex-none text-[11px] font-medium uppercase tracking-wide text-secondary"
-              >Rain ≤</label
-            >
-            <div class="relative h-6 flex-1">
-              <svg class="absolute left-2 top-0 h-full w-[calc(100%-1rem)] overflow-visible" aria-hidden="true">
-                <rect x="0" y="10" width="100%" height="4" rx="2" class="fill-gray-200" />
-                <rect id="rain-fill" x="0" y="10" width="40%" height="4" rx="2" class="fill-primary" />
-              </svg>
-              <input
-                id="rain-input"
-                type="range"
-                min="0"
-                max="100"
-                step="5"
-                value="40"
-                class="absolute inset-0 h-6 w-full cursor-pointer appearance-none bg-transparent focus:outline-none [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:shadow-[0_0_0_2px_#111827,0_1px_3px_rgba(0,0,0,0.2)] [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-[0_0_0_2px_#111827,0_1px_3px_rgba(0,0,0,0.2)] [&:focus-visible::-moz-range-thumb]:shadow-[0_0_0_4px_#111827] [&:focus-visible::-webkit-slider-thumb]:shadow-[0_0_0_4px_#111827]"
-              />
-            </div>
-            <span id="rain-value" class="min-w-12 flex-none whitespace-nowrap text-right font-semibold">40 %</span>
-          </div>
         </div>
 
         <div class="border-t border-gray-100 px-4 pb-2 pt-4">
@@ -642,19 +618,25 @@
               id="key-numbers"
               class="[&[hidden]]:hidden mt-2 flex flex-wrap gap-x-5 gap-y-1 sm:col-start-2 sm:row-span-3 sm:row-start-1 sm:mt-0 sm:grid sm:grid-cols-2 sm:self-start sm:justify-self-end sm:overflow-hidden sm:rounded-xl sm:ring-1 sm:ring-gray-200"
             ></dl>
-            <p
-              id="wind-line"
-              class="[&[hidden]]:hidden mt-2 flex items-center gap-2 text-sm text-gray-700 sm:col-start-1 sm:row-start-2"
-            >
-              <svg id="wind-compass" viewBox="0 0 28 28" class="h-7 w-7 flex-none" aria-hidden="true" focusable="false">
-                <circle cx="14" cy="14" r="13" class="fill-gray-50 stroke-gray-200" />
-                <text x="14" y="8" text-anchor="middle" class="fill-gray-400 text-[6px]">N</text>
-                <g id="wind-arrow" transform="rotate(0 14 14)">
-                  <path d="M14 9.5 L17.5 18.5 L14 16.5 L10.5 18.5 Z" class="fill-primary" />
-                </g>
-              </svg>
-              <span id="wind-text"></span>
-            </p>
+            <div class="sm:col-start-1 sm:row-start-2">
+              <p id="wind-line" class="[&[hidden]]:hidden mt-2 flex items-center gap-2 text-sm text-gray-700">
+                <svg
+                  id="wind-compass"
+                  viewBox="0 0 28 28"
+                  class="h-7 w-7 flex-none"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <circle cx="14" cy="14" r="13" class="fill-gray-50 stroke-gray-200" />
+                  <text x="14" y="8" text-anchor="middle" class="fill-gray-400 text-[6px]">N</text>
+                  <g id="wind-arrow" transform="rotate(0 14 14)">
+                    <path d="M14 9.5 L17.5 18.5 L14 16.5 L10.5 18.5 Z" class="fill-primary" />
+                  </g>
+                </svg>
+                <span id="wind-text"></span>
+              </p>
+              <p id="sun-line" class="[&[hidden]]:hidden mt-1 text-sm text-gray-700" hidden></p>
+            </div>
             <div
               id="tomorrow-hint"
               class="[&[hidden]]:hidden mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 sm:col-start-1 sm:row-start-2"
@@ -816,7 +798,7 @@
           <ul class="list-disc space-y-1 pl-5">
             <li>Slots that have already started, and slots outside your hours.</li>
             <li>Slots outside sunrise to sunset, unless Dark is OK.</li>
-            <li>Slots whose chance of rain is above your Rain setting, or with 0.2 mm of rain an hour or more.</li>
+            <li>Slots with more than a 40 % chance of rain, or with 0.2 mm of rain an hour or more.</li>
           </ul>
         </div>
         <div class="space-y-2">
@@ -854,11 +836,15 @@
           </p>
         </div>
         <div class="space-y-2">
-          <h3 class="font-semibold">5. The wind line</h3>
+          <h3 class="font-semibold">5. The wind and sun lines</h3>
           <p>
             It gives the window's average wind direction. Start into it, so it is behind you on the way home. With a
             loop it says whether to run it as drawn or reversed, from A to B whether it is a head- or tailwind. Under 10
             km/h it says so: little wind, any direction will do.
+          </p>
+          <p>
+            When the UV index in the window reaches 3, the level at which the WHO advises protecting your skin, a line
+            under it says to put on sunscreen.
           </p>
         </div>
         <div class="space-y-2">

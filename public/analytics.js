@@ -6,7 +6,7 @@
 (function () {
   // The only events and names that can be sent. Anything else is dropped, so app.js cannot send a value by mistake.
   const EVENTS = Object.freeze({
-    Setting: { prop: 'setting', names: ['duration', 'pace', 'hours', 'add-hours', 'dark', 'prefer', 'rain', 'day'] },
+    Setting: { prop: 'setting', names: ['duration', 'pace', 'hours', 'add-hours', 'dark', 'prefer', 'day'] },
     Dialog: { prop: 'dialog', names: ['method', 'api', 'privacy', 'network'] },
     Source: { prop: 'source', names: ['file', 'share', 'location', 'place'] },
     Calendar: { prop: 'via', names: ['google', 'outlook', 'ics'] },

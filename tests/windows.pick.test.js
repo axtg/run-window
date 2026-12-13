@@ -112,6 +112,13 @@ test('summarises the window', () => {
     inDaylight: true
   });
   expect(w).not.toHaveProperty('label');
+  expect(w.uvMax).toBeNull(); // no UV in these slots
+});
+
+test('uvMax is the highest known UV index in the window, rounded', () => {
+  const slots = [slot(0, v({ uv: 2.4 })), slot(1, v({ uv: 3.6 })), slot(2, v({ uv: null }))];
+  expect(pickWindow(slots, 3).uvMax).toBe(4);
+  expect(pickWindow([slot(0, v({ uv: null }))], 1).uvMax).toBeNull();
 });
 
 test('rounds the summary', () => {

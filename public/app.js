@@ -69,9 +69,9 @@
     'place-form place-input place-note place-results ' +
     'route-input use-location duration-group run-distance run-minutes pace-group pace-input ' +
     'duration-down duration-value duration-up hours-rows add-hours dark-times dark-ok prefer-balanced ' +
-    'prefer-wind prefer-rain prefer-temp prefer-hint rain-input rain-fill rain-value prompt answer answer-label ' +
+    'prefer-wind prefer-rain prefer-temp prefer-hint prompt answer answer-label ' +
     'answer-time add-calendar calendar-menu calendar-google calendar-outlook key-numbers wind-line wind-compass ' +
-    'wind-arrow wind-text tomorrow-hint try-tomorrow tomorrow-text stale-note status ' +
+    'wind-arrow wind-text sun-line tomorrow-hint try-tomorrow tomorrow-text stale-note status ' +
     'result timeline chart-legend tap-line why-sentence copy-link open-method open-api open-privacy ' +
     'method-dialog api-dialog privacy-dialog close-method close-api close-privacy open-about about-menu ' +
     'open-network network-menu copy-label copy-icon copy-check copy-note quota-bar quota-fill quota-saturate ' +
@@ -143,8 +143,8 @@
   }
 
   function query() {
-    const { hours, allowDark, prefer, rain } = state.settings;
-    return { lat: state.location.lat, lon: state.location.lon, hours, allowDark, prefer, rain };
+    const { hours, allowDark, prefer } = state.settings;
+    return { lat: state.location.lat, lon: state.location.lon, hours, allowDark, prefer };
   }
 
   function currentDay() {
@@ -200,13 +200,6 @@
     track('Setting', 'duration');
     save({ durationMin: clamp(state.settings.durationMin + delta, DURATION_RANGE) });
     render();
-  }
-
-  // While dragging only the fill and the value move; the input keeps its own value.
-  function showRain(rain) {
-    el.rainInput.setAttribute('aria-valuetext', `${rain} %`);
-    el.rainFill.setAttribute('width', `${rain}%`);
-    el.rainValue.textContent = `${rain} %`;
   }
 
   function renderDark() {
@@ -803,6 +796,9 @@
     el.windText.textContent = result.window ? Plan.windLine(state.summary, result.window) : '';
     el.windCompass.toggleAttribute('hidden', arrow === null); // an SVG: no hidden property
     if (arrow !== null) el.windArrow.setAttribute('transform', `rotate(${arrow} 14 14)`);
+    const sun = result.window ? Plan.sunLine(result.window) : null;
+    el.sunLine.hidden = !sun;
+    el.sunLine.textContent = sun || '';
     const hint = none && state.dayIndex === 0 ? tomorrowHint(minutes, timeZone) : null;
     el.tomorrowHint.hidden = !hint;
     el.tomorrowText.textContent = hint || '';
@@ -1010,8 +1006,8 @@
 
   // The MCP section of the API dialog: its link, and a first prompt built from the settings (never the location).
   function renderMcpPrompt() {
-    const { hours, prefer, allowDark, rain } = state.settings;
-    el.mcpPrompt.textContent = Plan.firstPrompt({ minutes: runMinutes(), hours, prefer, allowDark, rain });
+    const { hours, prefer, allowDark } = state.settings;
+    el.mcpPrompt.textContent = Plan.firstPrompt({ minutes: runMinutes(), hours, prefer, allowDark });
   }
 
   // Confirms on the button itself for 2 s, and in a hidden polite note for screen readers, like Copy API link.
@@ -1159,11 +1155,6 @@
       commit({ prefer: value });
     });
   }
-  el.rainInput.addEventListener('input', () => showRain(Number(el.rainInput.value)));
-  el.rainInput.addEventListener('change', () => {
-    track('Setting', 'rain');
-    commit({ rain: Number(el.rainInput.value) });
-  });
   el.dayToday.addEventListener('click', () => setDay(0));
   el.dayTomorrow.addEventListener('click', () => setDay(1));
   el.dayAfter.addEventListener('click', () => setDay(2));
@@ -1200,8 +1191,6 @@
     if (event.target.closest('button')) setAboutOpen(false); // its dialog opens from the button's own listener
   });
   window.addEventListener('resize', onResize);
-  el.rainInput.value = String(state.settings.rain); // set once: a late render never moves a slider being dragged
-  showRain(state.settings.rain);
   buildHours();
   render();
   loadCapacity();

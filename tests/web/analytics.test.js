@@ -5,13 +5,13 @@ describe('createTracker', () => {
     const send = jest.fn();
     const track = createTracker(send);
 
-    expect(track('Setting', 'rain')).toBe(true);
+    expect(track('Setting', 'prefer')).toBe(true);
     expect(track('Dialog', 'privacy')).toBe(true);
     expect(track('Source', 'share')).toBe(true);
     expect(track('Network', 'stackcheck.eu')).toBe(true);
 
     expect(send.mock.calls).toEqual([
-      ['Setting', { props: { setting: 'rain' } }],
+      ['Setting', { props: { setting: 'prefer' } }],
       ['Dialog', { props: { dialog: 'privacy' } }],
       ['Source', { props: { source: 'share' } }],
       ['Network', { props: { site: 'stackcheck.eu' } }]
@@ -76,7 +76,7 @@ describe('installPlausible', () => {
 
     const later = jest.fn();
     root.plausible = later;
-    send('Setting', { props: { setting: 'rain' } });
-    expect(later).toHaveBeenCalledWith('Setting', { props: { setting: 'rain' } });
+    send('Setting', { props: { setting: 'prefer' } });
+    expect(later).toHaveBeenCalledWith('Setting', { props: { setting: 'prefer' } });
   });
 });
