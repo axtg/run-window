@@ -1,5 +1,6 @@
-// Plausible: counts page views and, by name only, which settings, dialogs, starting points, calendar adds and network
-// links people use. Never a value, a coordinate or anything from a route. Runs in the browser and in the Jest tests.
+// Plausible: counts page views and, by name only, which settings, dialogs, starting points and calendar adds people
+// use. Never a value, a coordinate or anything from a route. Runs in the browser and in the Jest tests.
+// Clicks on the network menu's links are counted by Plausible's own outbound link tracking, switched on in its script.
 //
 // Loaded deferred, before app.js. Plausible's own script (async, from plausible.io) picks up the queue whenever it
 // arrives; when it never does (an ad blocker), events wait in memory and the page works the same.
@@ -9,11 +10,7 @@
     Setting: { prop: 'setting', names: ['duration', 'pace', 'hours', 'add-hours', 'dark', 'prefer', 'day'] },
     Dialog: { prop: 'dialog', names: ['method', 'api', 'privacy', 'network'] },
     Source: { prop: 'source', names: ['file', 'share', 'location', 'place'] },
-    Calendar: { prop: 'via', names: ['google', 'outlook', 'ics'] },
-    Network: {
-      prop: 'site',
-      names: ['xadi.nl', 'dap.xadi.eu', 'emailconnect.eu', 'webhooktest.eu', 'stackcheck.eu', 'buymeacoffee.com']
-    }
+    Calendar: { prop: 'via', names: ['google', 'outlook', 'ics'] }
   });
 
   // Each event and name is sent once per page view: a hint at what gets used, not a count of every step or drag.

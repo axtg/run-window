@@ -90,7 +90,8 @@ test approach. Read its `CLAUDE.md` first. Reuse rather than reinvent:
 - Plausible (since 2026-11-06): its snippet's init lives in `analytics.js` (deferred, before `app.js`), since the CSP
   allows no inline script. Events carry names only, from the fixed list in `analytics.js` (`EVENTS`), once per page
   view: `Setting` (which setting was changed), `Dialog` (Method, API, Privacy, the network menu), `Source` (file,
-  share, location, place), `Calendar` (`google`, `outlook` or `ics`) and `Network` (which site in the menu). Never a value, a coordinate or anything from the route.
+  share, location, place) and `Calendar` (`google`, `outlook` or `ics`). Never a value, a coordinate or anything from the route.
+  Clicks on the network menu's links are counted by Plausible's outbound link tracking, switched on in its script settings.
   Blocked Plausible changes nothing. Each event needs a goal in the Plausible dashboard to show up there.
 - Tailwind scans only `index.html`, `app.js` and `strip.js`: run `npm run build:css` after editing them, comments too.
 - The route file never leaves the browser. The page makes requests to its own server only: `/api/window` with `lat`
