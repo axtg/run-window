@@ -1134,11 +1134,9 @@
     return setOpen;
   }
 
+  // Plausible's outbound link tracking counts the click itself
   function onNetworkClick(event, setOpen) {
-    const link = event.target.closest('a[data-site]');
-    if (!link) return;
-    track('Network', link.dataset.site);
-    setOpen(false);
+    if (event.target.closest('a')) setOpen(false);
   }
 
   let resizeFrame = null;

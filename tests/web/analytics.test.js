@@ -8,13 +8,13 @@ describe('createTracker', () => {
     expect(track('Setting', 'prefer')).toBe(true);
     expect(track('Dialog', 'privacy')).toBe(true);
     expect(track('Source', 'share')).toBe(true);
-    expect(track('Network', 'stackcheck.eu')).toBe(true);
+    expect(track('Calendar', 'ics')).toBe(true);
 
     expect(send.mock.calls).toEqual([
       ['Setting', { props: { setting: 'prefer' } }],
       ['Dialog', { props: { dialog: 'privacy' } }],
       ['Source', { props: { source: 'share' } }],
-      ['Network', { props: { site: 'stackcheck.eu' } }]
+      ['Calendar', { props: { via: 'ics' } }]
     ]);
   });
 
