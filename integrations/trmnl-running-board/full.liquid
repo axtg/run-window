@@ -4,7 +4,7 @@
       <div class="rb-left">
         {% if week %}
           {% if tredict.message and tredict.message != '' %}
-            <div class="rb-message title font--bold lg:label--xlarge">{{ tredict.message | escape }}</div>
+            <div class="rb-message title font--bold lg:title--large">{{ tredict.message | escape }}</div>
           {% endif %}
           <div class="rb-title label label--xlarge font--bold lg:label--xxlarge">{{ week.title | escape }}</div>
           <div class="rb-days">
@@ -26,9 +26,9 @@
               </div>
             {% endfor %}
           </div>
-          <div class="rb-total title font--bold lg:label--xlarge">{{ week.footer | escape }}</div>
+          <div class="rb-total title font--bold lg:title--large">{{ week.footer | escape }}</div>
         {% else %}
-          <div class="rb-message rb-message--big title font--bold lg:label--xlarge">{{ tredict.message | escape }}</div>
+          <div class="rb-message rb-message--big title font--bold lg:title--large">{{ tredict.message | escape }}</div>
         {% endif %}
       </div>
 
@@ -36,11 +36,11 @@
         <div class="rb-form{% if intensity %} rb-form--intensity{% endif %}">
           {% if form %}
             <div class="rb-form__head">
-              <span class="rb-form__heading description description--xxlarge font--bold lg:title--large">{{ form.heading | escape }}</span>
+              <span class="rb-form__heading title font--bold lg:title--large">{{ form.heading | escape }}</span>
               <span class="rb-form__value value value--large font--bold lg:value--xlarge">{{ form.today | escape }}</span>
             </div>
             {% if form.empty and form.empty != '' %}
-              <div class="rb-message rb-message--big title font--bold lg:label--xlarge">{{ form.empty | escape }}</div>
+              <div class="rb-message rb-message--big title font--bold lg:title--large">{{ form.empty | escape }}</div>
             {% else %}
               <div class="rb-form__graphbox">
               <svg class="rb-form__graph" viewBox="0 0 360 150" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
@@ -92,9 +92,9 @@
         </div>
 
         <div class="rb-run">
-          <div class="rb-run__heading description description--xxlarge font--bold lg:title--large">{{ run.heading | escape }}</div>
+          <div class="rb-run__heading title font--bold lg:title--large">{{ run.heading | escape }}</div>
           {% for line in run.lines %}
-            <div class="rb-run__line {% if forloop.first %}rb-run__line--first value font--bold lg:value--large{% else %}title font--regular lg:label--xlarge{% endif %}">{{ line | escape }}</div>
+            <div class="rb-run__line {% if forloop.first %}rb-run__line--first value font--bold lg:value--large{% else %}title font--regular lg:title--large{% endif %}">{{ line | escape }}</div>
           {% endfor %}
         </div>
       </div>

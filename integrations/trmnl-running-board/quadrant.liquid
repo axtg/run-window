@@ -2,11 +2,17 @@
   <div class="rb{% if theme == 'dark' %} rb--dark{% endif %}">
     <div class="rb-solo">
       <div class="rb-run rb-run--compact">
-        <div class="rb-run__heading title font--bold lg:description--xxlarge">{{ run.heading | escape }}</div>
+        <div class="rb-run__heading title font--bold lg:title--xlarge lg:portrait:title--large">{{ run.heading | escape }}</div>
         {% for line in run.lines %}
-          <div class="rb-run__line {% if forloop.first %}rb-run__line--first title title--large font--bold lg:value--base{% else %}description description--large font--regular lg:description--xlarge{% endif %}">{{ line | escape }}</div>
+          <div class="rb-run__line {% if forloop.first %}rb-run__line--first value value--small font--bold lg:value--large lg:portrait:value--base{% else %}description description--large font--regular lg:description--xxlarge{% endif %}">{{ line | escape }}</div>
         {% endfor %}
       </div>
+      {% if form %}
+        <div class="hidden lg:portrait:visible">
+          <div class="description description--large font--bold lg:description--xxlarge">{{ form.heading | escape }} {{ form.today | escape }}</div>
+          {% if week %}<div class="description description--large font--regular lg:description--xxlarge">{{ week.footer | escape }}</div>{% endif %}
+        </div>
+      {% endif %}
     </div>
 
     <div class="rb-foot">

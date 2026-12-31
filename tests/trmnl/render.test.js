@@ -403,9 +403,39 @@ describe('typography', () => {
     const texts = classListsOf(layoutTemplate(layout)).filter(list => list.some(name => TEXT_ELEMENTS.includes(name)));
     expect(texts.length).toBeGreaterThan(3);
     for (const list of texts) {
-      const stepped = list.some(name => /^lg:(title|value|label|description)--[a-z]+$/.test(name));
+      const stepped = list.some(name => /^lg:(portrait:)?(title|value|label|description)--[a-z]+$/.test(name));
       expect([list.join(' '), stepped]).toEqual([list.join(' '), true]);
     }
+  });
+
+  it.each(LAYOUTS)('%s: keeps one text type per element and steps only its size', layout => {
+    const branches = [...markupOf(layoutTemplate(layout)).matchAll(/class="([^"]*)"/g)].flatMap(match =>
+      match[1].split(/\{%-?\s*(?:else|elsif)[\s\S]*?%\}/).map(branch =>
+        branch
+          .replace(/\{[{%][\s\S]*?[}%]\}/g, ' ')
+          .split(/\s+/)
+          .filter(Boolean)
+      )
+    );
+    const texts = branches.filter(list => list.some(name => TEXT_ELEMENTS.includes(name)));
+    expect(texts.length).toBeGreaterThan(3);
+    for (const list of texts) {
+      const types = new Set(
+        list
+          .map(name => name.match(/^(?:[a-z0-9]+:)*(title|value|label|description)(?:--[a-z]+)?$/))
+          .filter(Boolean)
+          .map(match => match[1])
+      );
+      expect([list.join(' '), [...types]]).toEqual([list.join(' '), [[...types][0]]]);
+    }
+  });
+
+  it('quadrant: shows the form and the week total in X portrait only', () => {
+    const quadrant = markupOf(layoutTemplate('quadrant'));
+    const block = quadrant.match(/<div class="hidden lg:portrait:visible">([\s\S]*?)<\/div>\s*{% endif %}\s*<\/div>/);
+    expect(block).not.toBeNull();
+    expect(block[1]).toContain('{{ form.heading | escape }} {{ form.today | escape }}');
+    expect(block[1]).toContain('{{ week.footer | escape }}');
   });
 
   it('clamps items to one line on OG and two on X', () => {
