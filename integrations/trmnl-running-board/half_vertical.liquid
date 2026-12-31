@@ -7,11 +7,11 @@
       <div class="rb-form{% if intensity %} rb-form--intensity{% else %} rb-form--fill{% endif %}">
         {% if form %}
           <div class="rb-form__head">
-            <span class="rb-form__heading description description--xxlarge font--bold lg:title--large">{{ form.heading | escape }}</span>
+            <span class="rb-form__heading title font--bold lg:title--large">{{ form.heading | escape }}</span>
             <span class="rb-form__value value value--large font--bold lg:value--xlarge">{{ form.today | escape }}</span>
           </div>
           {% if form.empty and form.empty != '' %}
-            <div class="rb-message rb-message--big title font--bold lg:label--xlarge">{{ form.empty | escape }}</div>
+            <div class="rb-message rb-message--big title font--bold lg:title--large">{{ form.empty | escape }}</div>
           {% else %}
             <div class="rb-form__graphbox">
               <svg class="rb-form__graph" viewBox="0 0 360 150" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
@@ -61,9 +61,9 @@
       </div>
 
       <div class="rb-run rb-run--compact">
-        <div class="rb-run__heading title font--bold lg:description--xxlarge">{{ run.heading | escape }}</div>
+        <div class="rb-run__heading title font--bold lg:title--large">{{ run.heading | escape }}</div>
         {% for line in run.lines %}
-          <div class="rb-run__line {% if forloop.first %}rb-run__line--first title title--large font--bold lg:value--base{% else %}description description--large font--regular lg:description--xlarge{% endif %}">{{ line | escape }}</div>
+          <div class="rb-run__line {% if forloop.first %}rb-run__line--first value value--small font--bold lg:value--base{% else %}description description--large font--regular lg:description--xlarge{% endif %}">{{ line | escape }}</div>
         {% endfor %}
       </div>
     </div>
